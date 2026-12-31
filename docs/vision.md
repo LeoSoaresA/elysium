@@ -22,3 +22,19 @@ Students and instructors who need to see how a datapath and its control work, st
 ## Later
 
 VHDL export (v1.x).
+
+## Direction by version
+
+| When | Items |
+|---|---|
+| v0.1 | Reduction gates (`reduce.*`) |
+| v0.3 | Splitter and merger, mux, tri-state, rotation, tunnels, quick reconfiguration |
+| v0.5 | Clock, registers, register file, RAM/ROM, ALU |
+| v0.6 | Waveform view and advanced inspector |
+| After v1.0 | Pipelined CPUs in `examples/` |
+
+Design notes:
+
+- Rotation and tunnels belong to the layout, not to the model.
+- The clock is an external stimulus, like a switch.
+- A textbook pipeline writes the register file in the first half of the cycle and reads it in the second.
