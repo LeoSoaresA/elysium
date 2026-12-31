@@ -22,3 +22,9 @@ Requires JDK 25.
 ## License
 
 MIT
+
+## Documentation
+
+- [Product vision](docs/vision.md)
+- [Domain model](docs/domain-model.md)
+- [Architecture decisions](docs/adr/README.md)
