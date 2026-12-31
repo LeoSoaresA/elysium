@@ -1,0 +1,24 @@
+# Elysium
+
+Visual digital circuit and microprocessor simulator, aimed at teaching Computer Organization and Architecture.
+
+**Status:** early development (v0.1, headless simulation engine).
+
+## Modules
+
+| Module | Purpose |
+|---|---|
+| `elysium-model` | Circuit design model |
+| `elysium-sim` | Simulation engine |
+
+## Build
+
+Requires JDK 25.
+
+```bash
+./mvnw verify
+```
+
+## License
+
+MIT
