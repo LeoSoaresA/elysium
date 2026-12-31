@@ -96,3 +96,7 @@ flowchart LR
 - **Scheduler:** orders events by `(time, delta)`. It applies all changes of an instant, then evaluates the affected components once.
 - **Start:** input pins start at 0, gate outputs start at `X`, every node is evaluated at time 0.
 - **Oscillation:** settling stops after a configurable number of events and reports it.
+
+## Parameters
+
+A `ComponentInstance` maps parameter names to a `ParamValue`: integer, boolean or choice. See [ADR 0005](adr/0005-typed-parameters.md).
