@@ -2,7 +2,7 @@
 
 Visual digital circuit and microprocessor simulator, aimed at teaching Computer Organization and Architecture.
 
-**Status:** early development (v0.1, headless simulation engine).
+**Status:** v0.1.0, headless simulation engine.
 
 ## Modules
 
