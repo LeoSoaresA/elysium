@@ -49,6 +49,9 @@ public final class Simulator {
     }
 
     public Simulator(Netlist netlist, Map<String, ComponentBehavior<?>> behaviors, int eventLimit) {
+        if (eventLimit <= 0) {
+            throw new IllegalArgumentException("Event limit must be positive: " + eventLimit);
+        }
         this.netlist = netlist;
         this.eventLimit = eventLimit;
         this.netValues = new Signal[netlist.netCount()];

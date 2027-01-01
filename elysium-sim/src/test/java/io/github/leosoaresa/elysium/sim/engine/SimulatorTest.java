@@ -189,6 +189,15 @@ class SimulatorTest {
     }
 
     @Test
+    void rejectsANonPositiveEventLimit() {
+        var netlist = new Elaborator(ComponentCatalog.standard()).elaborate(Project.of(chain(1)));
+
+        for (int limit : new int[] {0, -1}) {
+            assertThatIllegalArgumentException().isThrownBy(() -> new Simulator(netlist, GATES, limit));
+        }
+    }
+
+    @Test
     void rejectsBadInputs() {
         Simulator simulator = simulate(chain(1), GATES);
 
