@@ -101,3 +101,7 @@ flowchart LR
 ## Parameters
 
 A `ComponentInstance` maps parameter names to a `ParamValue`: integer, boolean or choice. See [ADR 0005](adr/0005-typed-parameters.md).
+
+## Netlist
+
+Pins inside subcircuits dissolve into nets. Pins of the top circuit stay as nodes: they are the outside world. Lookups take the path of the circuit instance that holds the pin or net.
