@@ -2,9 +2,11 @@ package io.github.leosoaresa.elysium.model.catalog;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** The built-in component types, looked up by type id. */
 public final class ComponentCatalog {
@@ -69,6 +71,11 @@ public final class ComponentCatalog {
         parameters.put(first, firstSpec);
         parameters.put(second, secondSpec);
         return parameters;
+    }
+
+    /** Every type id, in registration order. */
+    public Set<String> typeIds() {
+        return Collections.unmodifiableSet(types.keySet());
     }
 
     public ComponentType require(String typeId) {
