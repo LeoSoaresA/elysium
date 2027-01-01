@@ -101,6 +101,18 @@ class CircuitCheckerTest {
                 DiagnosticCode.INVALID_COMPONENT, DiagnosticCode.INVALID_COMPONENT);
     }
 
+    @Test
+    void reportsAnInvalidSubcircuitPinOnlyInTheSubcircuit() {
+        Circuit child = Circuit.empty(new CircuitId("child"), "Child")
+                .withComponent(builtin("a", "pin.input", "width", 99));
+        Circuit top = Circuit.empty(new CircuitId("top"), "Top")
+                .withComponent(subcircuit("u1", "child"));
+
+        var found = checker.check(Project.of(top).withCircuit(child));
+
+        assertThat(found).extracting(Diagnostic::circuit).containsExactly(child.id());
+    }
+
     private List<DiagnosticCode> codes(Circuit circuit) {
         return checker.check(Project.of(circuit)).stream().map(Diagnostic::code).toList();
     }
