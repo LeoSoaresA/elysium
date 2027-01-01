@@ -105,3 +105,10 @@ A `ComponentInstance` maps parameter names to a `ParamValue`: integer, boolean o
 ## Netlist
 
 Pins inside subcircuits dissolve into nets. Pins of the top circuit stay as nodes: they are the outside world. Lookups take the path of the circuit instance that holds the pin or net.
+
+## Engine
+
+- `step` runs the next time that has events, `runFor` advances a duration, `settle` runs until stable.
+- `setInput` takes effect on the next run. A clock is driven this way too.
+- Behavior state is immutable and belongs to each node.
+- Runs report `STABLE`, `PENDING` or `OSCILLATING`.
