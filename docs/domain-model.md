@@ -55,6 +55,7 @@ Removing a component also removes its pins from all nets. Empty nets are dropped
 | Width mismatch in a net | Error |
 | Missing subcircuit | Error |
 | Dangling port (the subcircuit interface changed) | Error |
+| Invalid component (unknown type or parameters) | Error |
 | Floating input | Warning |
 | Multiple drivers | Warning |
 
