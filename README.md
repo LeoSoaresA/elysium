@@ -28,3 +28,4 @@ MIT
 - [Product vision](docs/vision.md)
 - [Domain model](docs/domain-model.md)
 - [Architecture decisions](docs/adr/README.md)
+- [Built-in components](docs/components.md)
