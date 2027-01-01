@@ -10,3 +10,5 @@
 
 When a circuit is used as a subcircuit, each pin becomes a port whose id is the pin's component id.
 `ProjectEditor.connect` rejects new connections to ports that do not exist.
+
+Reduction gates apply the gate rules across the bits of one bus.
