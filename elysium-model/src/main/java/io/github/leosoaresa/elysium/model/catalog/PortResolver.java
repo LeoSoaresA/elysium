@@ -42,13 +42,22 @@ public final class PortResolver {
             if (component.ref() instanceof ComponentRef.Builtin(String typeId)) {
                 boolean input = typeId.equals(ComponentCatalog.INPUT_PIN);
                 if (input || typeId.equals(ComponentCatalog.OUTPUT_PIN)) {
-                    int width = catalog.require(typeId).effectiveParameters(component.params()).intValue("width");
+                    int width = pinWidth(circuit, component, typeId);
                     var direction = input ? PortDirection.IN : PortDirection.OUT;
                     ports.add(new PortSpec(component.id().value(), direction, width));
                 }
             }
         }
         return List.copyOf(ports);
+    }
+
+    private int pinWidth(Circuit circuit, ComponentInstance pin, String typeId) {
+        try {
+            return catalog.require(typeId).effectiveParameters(pin.params()).intValue("width");
+        } catch (IllegalArgumentException e) {
+            throw new InvalidInterfaceException("Invalid pin " + pin.id().value() + " in "
+                    + circuit.id().value() + ": " + e.getMessage(), e);
+        }
     }
 
     public Optional<PortSpec> find(Circuit circuit, PinRef pin) {

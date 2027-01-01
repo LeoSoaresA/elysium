@@ -43,6 +43,10 @@ public sealed interface ParameterSpec {
     record ChoiceSpec(String initial, List<String> options) implements ParameterSpec {
         public ChoiceSpec {
             options = List.copyOf(options);
+            if (options.stream().anyMatch(String::isBlank)
+                    || options.stream().distinct().count() != options.size()) {
+                throw new IllegalArgumentException("Blank or repeated option: " + options);
+            }
             if (!options.contains(initial)) {
                 throw new IllegalArgumentException("Default is not an option: " + initial);
             }

@@ -1,6 +1,7 @@
 package io.github.leosoaresa.elysium.model.diagnostic;
 
 import io.github.leosoaresa.elysium.model.catalog.ComponentCatalog;
+import io.github.leosoaresa.elysium.model.catalog.InvalidInterfaceException;
 import io.github.leosoaresa.elysium.model.catalog.PortDirection;
 import io.github.leosoaresa.elysium.model.catalog.PortResolver;
 import io.github.leosoaresa.elysium.model.catalog.PortSpec;
@@ -53,6 +54,8 @@ public final class CircuitChecker {
                 var byId = new LinkedHashMap<String, PortSpec>();
                 ports.get().forEach(port -> byId.put(port.id(), port));
                 resolved.put(component.id(), byId);
+            } catch (InvalidInterfaceException e) {
+                // The subcircuit reports its own pin. This instance stays unresolved, without a second error.
             } catch (IllegalArgumentException e) {
                 found.add(new Diagnostic(DiagnosticCode.INVALID_COMPONENT, circuit.id(), target,
                         e.getMessage()));

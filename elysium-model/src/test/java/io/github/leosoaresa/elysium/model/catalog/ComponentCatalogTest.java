@@ -78,6 +78,21 @@ class ComponentCatalogTest {
                 .isThrownBy(() -> new ParameterSpec.ChoiceSpec("both", List.of("rising")));
     }
 
+    @ParameterizedTest
+    @CsvSource({"a,0", "a,65", "a/b,1", "' ',1"})
+    void rejectsInvalidPortSpecs(String id, int width) {
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> new PortSpec(id, PortDirection.IN, width));
+    }
+
+    @Test
+    void rejectsBlankOrRepeatedOptions() {
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> new ParameterSpec.ChoiceSpec("a", List.of("a", " ")));
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> new ParameterSpec.ChoiceSpec("a", List.of("a", "a")));
+    }
+
     @Test
     void rejectsUnknownAndDuplicateTypes() {
         var type = catalog.require("gate.and");
