@@ -182,7 +182,13 @@ public final class Simulator {
         }
     }
 
-    /** Schedules a change, unless the driver is already heading to that value. */
+    /**
+     * Schedules a change, unless the driver is already heading to that value.
+     *
+     * <p>Comparing with the last scheduled value is only correct because each driver has one fixed
+     * delay, so its events are created in time order. Variable delays (rise and fall, for instance)
+     * would require cancelling pending events.
+     */
     private void schedule(int driver, Signal value, int delay) {
         if (value.equals(scheduledValues.get(driver))) {
             return;
