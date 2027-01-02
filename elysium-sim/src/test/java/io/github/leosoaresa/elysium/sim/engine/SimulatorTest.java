@@ -2,6 +2,7 @@ package io.github.leosoaresa.elysium.sim.engine;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.leosoaresa.elysium.model.catalog.ComponentCatalog;
 import io.github.leosoaresa.elysium.model.circuit.Circuit;
@@ -195,6 +196,16 @@ class SimulatorTest {
         for (int limit : new int[] {0, -1}) {
             assertThatIllegalArgumentException().isThrownBy(() -> new Simulator(netlist, GATES, limit));
         }
+    }
+
+    @Test
+    void failsInsteadOfOverflowingTheClock() {
+        Simulator simulator = simulate(chain(1), GATES);
+        simulator.settle();
+        simulator.runFor(Long.MAX_VALUE - simulator.time());
+        simulator.setInput(InstancePath.of("a"), ONE);
+
+        assertThatThrownBy(simulator::settle).isInstanceOf(ArithmeticException.class);
     }
 
     @Test
