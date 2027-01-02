@@ -66,6 +66,22 @@ class ProjectPathsTest {
     }
 
     @Test
+    void namesACircuitWhoseIdLeavesNothingBehind() {
+        assertThat(ProjectPaths.slug("\u0301")).isEqualTo("circuit-");
+    }
+
+    @Test
+    void keepsItsOwnCopyOfTheFiles() {
+        var files = new HashMap<CircuitId, String>();
+        var location = new ProjectLocation(Path.of("p"), files);
+
+        files.put(new CircuitId("a"), "a.json");
+
+        assertThat(location.files()).isEmpty();
+        assertThatThrownBy(() -> location.files().clear()).isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @Test
     void rejectsTwoCircuitsInOneFileIgnoringCase() {
         var files = Map.of(new CircuitId("a"), "circuits/a.json", new CircuitId("b"), "circuits/A.json");
 

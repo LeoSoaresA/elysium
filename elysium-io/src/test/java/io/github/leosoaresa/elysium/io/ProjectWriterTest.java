@@ -195,6 +195,72 @@ class ProjectWriterTest {
         assertThat(after.files()).containsEntry(new CircuitId("other"), "circuits/other.json");
     }
 
+    @Test
+    void writesEveryKindOfParameterValue() throws IOException {
+        var params = Map.of("max", ParamValue.of(Long.MAX_VALUE), "min", ParamValue.of(Long.MIN_VALUE),
+                "enable", ParamValue.of(true), "edge", ParamValue.of("rising"));
+        var circuit = Circuit.empty(new CircuitId("v"), "").withComponent(builtin("r", "", "test.any", params));
+
+        writer.saveNew(ProjectDocument.of(Project.of(circuit)), folder);
+
+        assertThat(read("circuits/v.json")).contains("""
+                      "params": {
+                        "edge": "rising",
+                        "enable": true,
+                        "max": 9223372036854775807,
+                        "min": -9223372036854775808
+                      }
+                """);
+    }
+
+    @Test
+    void writesALayoutWithOnlyPlacementsOrOnlyAnnotations() throws IOException {
+        var placed = Circuit.empty(new CircuitId("placed"), "")
+                .withComponent(builtin("a", "", "pin.input", Map.of()))
+                .withComponent(builtin("b", "", "pin.input", Map.of()));
+        var noted = Circuit.empty(new CircuitId("noted"), "");
+        var placements = new LinkedHashMap<ComponentId, ComponentPlacement>();
+        placements.put(new ComponentId("a"), new ComponentPlacement(0, 0, Rotation.R180, false));
+        placements.put(new ComponentId("b"), new ComponentPlacement(0, 4, Rotation.R270, false));
+        var document = ProjectDocument.of(Project.of(placed).withCircuit(noted))
+                .withLayout(placed.id(), new CircuitLayout(placements, List.of()))
+                .withLayout(noted.id(), new CircuitLayout(Map.of(), List.of(new Annotation("note", 1, 2))));
+
+        writer.saveNew(document, folder);
+
+        assertThat(read("circuits/placed.json"))
+                .contains("\"rotation\": 180", "\"rotation\": 270")
+                .doesNotContain("annotations", "mirrored");
+        assertThat(layoutOf("circuits/noted.json")).contains("annotations").doesNotContain("\"components\"");
+    }
+
+    @Test
+    void keepsCircuitOrderAndSeparatesNamesThatDifferOnlyInCase() throws IOException {
+        var project = Project.of(Circuit.empty(new CircuitId("zeta"), ""))
+                .withCircuit(Circuit.empty(new CircuitId("ALU"), ""))
+                .withCircuit(Circuit.empty(new CircuitId("alu"), ""));
+
+        writer.saveNew(ProjectDocument.of(project), folder);
+
+        assertThat(read("elysium.json")).containsSubsequence(
+                "circuits/zeta.json", "circuits/alu.json", "circuits/alu-2.json");
+    }
+
+    @Test
+    void refusesACircuitFolderThatLinksOutside(@TempDir Path outside) {
+        assumeLink(folder.resolve("circuits"), outside);
+
+        assertThatThrownBy(() -> writer.saveNew(sample(), folder))
+                .isInstanceOf(IOException.class)
+                .hasMessageContaining("leaves the project folder");
+        assertThat(outside).isEmptyDirectory();
+    }
+
+    private String layoutOf(String file) throws IOException {
+        String json = read(file);
+        return json.substring(json.indexOf("\"layout\""));
+    }
+
     private String read(String file) throws IOException {
         return Files.readString(folder.resolve(file), StandardCharsets.UTF_8);
     }
