@@ -14,6 +14,7 @@
     <modules>
         <module>elysium-model</module>
         <module>elysium-sim</module>
+        <module>elysium-io</module>
     </modules>
 
     <properties>
@@ -21,6 +22,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <junit.version>6.1.3</junit.version>
         <assertj.version>3.27.7</assertj.version>
+        <jackson.version>3.1.10</jackson.version>
     </properties>
 
     <dependencyManagement>
@@ -29,6 +31,13 @@
                 <groupId>org.junit</groupId>
                 <artifactId>junit-bom</artifactId>
                 <version>${junit.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>tools.jackson</groupId>
+                <artifactId>jackson-bom</artifactId>
+                <version>${jackson.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
