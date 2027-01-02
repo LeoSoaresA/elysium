@@ -32,6 +32,7 @@ Layout is not needed by the engine and lives in `model.layout`:
 - `ProjectDocument` pairs a `Project` with one `CircuitLayout` per circuit. It is what gets saved and edited.
 - `CircuitLayout` holds `ComponentPlacement`s and `Annotation`s.
 - A placement gives the top-left corner of the symbol, in grid units, after mirroring (left to right) and then rotating clockwise.
+- `x` grows to the right and `y` downwards. `mirrored` swaps left and right (a reflection about the vertical axis).
 
 ## Ports
 

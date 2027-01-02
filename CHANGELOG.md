@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and the proj
 ### Added
 
 - Layout types: component placements, annotations and the project document.
+- `elysium-io`: saving a project as a folder of JSON files.
 
 ### Fixed
 
