@@ -16,6 +16,12 @@ final class AtomicFiles {
     /**
      * Writes to a temporary file next to the target and moves it into place. Not
      * {@code Files.createTempFile}, which would leave the file readable by its owner only.
+     *
+     * <p>With {@code ATOMIC_MOVE}, {@code Files.move} ignores other options, and whether it replaces
+     * an existing target depends on the file system provider. We rely on providers that replace it,
+     * as on POSIX systems and NTFS. One that supports atomic moves but does not replace makes the
+     * save fail: atomicity is never given up silently. Only a provider without atomic moves gets the
+     * plain replacing move.
      */
     static void write(Path target, byte[] content) throws IOException {
         Files.createDirectories(target.getParent());
