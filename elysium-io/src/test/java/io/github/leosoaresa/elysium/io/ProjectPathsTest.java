@@ -46,7 +46,10 @@ class ProjectPathsTest {
     @ParameterizedTest
     @ValueSource(strings = {
         "../a.json", "circuits/../a.json", "circuits/./a.json", "/a.json", "circuits//a.json",
-        "circuits\\a.json", "c:/a.json", "a.txt", "elysium.json", "dir./a.json", "dir /a.json"
+        "circuits\\a.json", "c:/a.json", "a.txt", "elysium.json", "dir./a.json", "dir /a.json",
+        ".json", "circuits/.json", "circuits/ .json", "a*.json", "a?.json", "a\".json", "a<.json", "a>.json",
+        "a|.json", "a\0.json", "a\t.json", "con.json", "circuits/nul.json", "aux/a.json", "COM1.v2.json",
+        "lpt\u00B9.json", "con .json"
     })
     void rejectsUnsafePaths(String file) {
         assertThatIllegalArgumentException().isThrownBy(() -> ProjectPaths.requireValid(file));
