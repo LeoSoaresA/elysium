@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and the proj
 
 ## [Unreleased]
 
+### Added
+
+- Layout types: component placements, annotations and the project document.
+
 ### Fixed
 
 - An invalid pin is reported only in its subcircuit.
