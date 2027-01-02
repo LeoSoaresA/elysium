@@ -27,6 +27,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -137,6 +138,23 @@ class ProjectWriterTest {
         writer.saveNew(sample(), folder);
 
         assertThatThrownBy(() -> writer.saveNew(sample(), folder)).isInstanceOf(FileAlreadyExistsException.class);
+    }
+
+    @Test
+    void seesABrokenLinkAsAnExistingManifest() {
+        assumeLink(folder.resolve("elysium.json"), folder.resolve("nowhere"));
+
+        assertThatThrownBy(() -> writer.saveNew(sample(), folder)).isInstanceOf(FileAlreadyExistsException.class);
+        assertThat(folder.resolve("circuits")).doesNotExist();
+    }
+
+    /** Windows only allows links in developer mode; the CI runs these tests on Linux. */
+    private static void assumeLink(Path link, Path target) {
+        try {
+            Files.createSymbolicLink(link, target);
+        } catch (IOException | UnsupportedOperationException e) {
+            Assumptions.abort("Symbolic links are not available: " + e.getMessage());
+        }
     }
 
     @Test

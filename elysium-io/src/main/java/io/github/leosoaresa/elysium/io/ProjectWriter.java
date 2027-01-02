@@ -6,6 +6,7 @@ import io.github.leosoaresa.elysium.model.layout.ProjectDocument;
 import java.io.IOException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -20,7 +21,7 @@ public final class ProjectWriter {
     /** Saves into a folder that does not hold a project yet. */
     public ProjectLocation saveNew(ProjectDocument document, Path folder) throws IOException {
         Path manifest = folder.resolve(ProjectPaths.MANIFEST);
-        if (Files.exists(manifest)) {
+        if (Files.exists(manifest, LinkOption.NOFOLLOW_LINKS)) {
             throw new FileAlreadyExistsException(manifest.toString(), null, "The folder holds another project");
         }
         return save(document, new ProjectLocation(folder, Map.of()));
