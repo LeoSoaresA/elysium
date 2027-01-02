@@ -1,11 +1,13 @@
 package io.github.leosoaresa.elysium.model.catalog;
 
+import io.github.leosoaresa.elysium.model.circuit.Ids;
 import io.github.leosoaresa.elysium.model.circuit.ParamValue;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 
 /**
@@ -16,7 +18,14 @@ public record ComponentType(String id, Map<String, ParameterSpec> parameters,
         Function<Parameters, List<PortSpec>> portFactory) {
 
     public ComponentType {
+        Ids.requireValid(id);
+        Objects.requireNonNull(portFactory);
         parameters = Collections.unmodifiableMap(new LinkedHashMap<>(parameters));
+        parameters.forEach((name, spec) -> {
+            if (name == null || name.isBlank() || spec == null) {
+                throw new IllegalArgumentException("Invalid parameter of " + id + ": " + name);
+            }
+        });
     }
 
     /** The given values completed with defaults. Rejects unknown names and unaccepted values. */

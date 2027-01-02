@@ -2,6 +2,7 @@ package io.github.leosoaresa.elysium.model.catalog;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.leosoaresa.elysium.model.circuit.ParamValue;
 import java.util.LinkedHashMap;
@@ -104,6 +105,26 @@ class ComponentCatalogTest {
         var effective = type.effectiveParameters(Map.of("size", ParamValue.of(true)));
 
         assertThat(effective.values().keySet()).containsExactlyElementsOf(names);
+    }
+
+    @Test
+    void rejectsAMalformedTypeDefinition() {
+        var spec = new ParameterSpec.BoolSpec(false);
+        var nullSpec = new LinkedHashMap<String, ParameterSpec>();
+        nullSpec.put("enable", null);
+        var nullName = new LinkedHashMap<String, ParameterSpec>();
+        nullName.put(null, spec);
+
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> new ComponentType("a/b", Map.of(), p -> List.of()));
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> new ComponentType("t", Map.of(" ", spec), p -> List.of()));
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> new ComponentType("t", nullSpec, p -> List.of()));
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> new ComponentType("t", nullName, p -> List.of()));
+        assertThatThrownBy(() -> new ComponentType("t", Map.of(), null))
+                .isInstanceOf(NullPointerException.class);
     }
 
     @Test
