@@ -2,9 +2,11 @@ package io.github.leosoaresa.elysium.io;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.leosoaresa.elysium.model.circuit.CircuitId;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -53,6 +55,14 @@ class ProjectPathsTest {
     })
     void rejectsUnsafePaths(String file) {
         assertThatIllegalArgumentException().isThrownBy(() -> ProjectPaths.requireValid(file));
+    }
+
+    @Test
+    void rejectsANullCircuitId() {
+        var files = new HashMap<CircuitId, String>();
+        files.put(null, "a.json");
+
+        assertThatThrownBy(() -> new ProjectLocation(Path.of("p"), files)).isInstanceOf(NullPointerException.class);
     }
 
     @Test

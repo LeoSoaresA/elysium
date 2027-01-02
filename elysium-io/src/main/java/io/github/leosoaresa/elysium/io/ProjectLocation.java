@@ -19,7 +19,9 @@ public record ProjectLocation(Path folder, Map<CircuitId, String> files) {
         folder = Objects.requireNonNull(folder).toAbsolutePath().normalize();
         files = Collections.unmodifiableMap(new LinkedHashMap<>(files));
         var seen = new HashSet<String>();
-        for (String file : files.values()) {
+        for (var entry : files.entrySet()) {
+            Objects.requireNonNull(entry.getKey());
+            String file = entry.getValue();
             ProjectPaths.requireValid(file);
             if (!seen.add(file.toLowerCase(Locale.ROOT))) {
                 throw new IllegalArgumentException("Two circuits in one file: " + file);
