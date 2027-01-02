@@ -10,6 +10,7 @@ Visual digital circuit and microprocessor simulator, aimed at teaching Computer 
 |---|---|
 | `elysium-model` | Circuit design model |
 | `elysium-sim` | Simulation engine |
+| `elysium-io` | Project files (JSON) |
 
 ## Build
 
