@@ -27,7 +27,11 @@ classDiagram
 | `PinRef` | Component id and port id |
 | `PortSpec` | Port id, direction (IN or OUT), width |
 
-Layout and annotations are not needed by the engine. They arrive with the file format in v0.2.
+Layout is not needed by the engine and lives in `model.layout`:
+
+- `ProjectDocument` pairs a `Project` with one `CircuitLayout` per circuit. It is what gets saved and edited.
+- `CircuitLayout` holds `ComponentPlacement`s and `Annotation`s.
+- A placement gives the top-left corner of the symbol, in grid units, after mirroring (left to right) and then rotating clockwise.
 
 ## Ports
 
