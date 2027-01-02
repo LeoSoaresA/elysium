@@ -2,7 +2,6 @@ package io.github.leosoaresa.elysium.model.catalog;
 
 import io.github.leosoaresa.elysium.model.circuit.ParamValue;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -22,7 +21,7 @@ public record ComponentType(String id, Map<String, ParameterSpec> parameters,
 
     /** The given values completed with defaults. Rejects unknown names and unaccepted values. */
     public Parameters effectiveParameters(Map<String, ParamValue> given) {
-        var effective = new HashMap<String, ParamValue>();
+        var effective = new LinkedHashMap<String, ParamValue>();
         parameters.forEach((name, spec) -> effective.put(name, spec.defaultValue()));
         given.forEach((name, value) -> {
             ParameterSpec spec = parameters.get(name);

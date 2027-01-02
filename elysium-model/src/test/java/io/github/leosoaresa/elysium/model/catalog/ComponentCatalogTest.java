@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import io.github.leosoaresa.elysium.model.circuit.ParamValue;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -91,6 +92,18 @@ class ComponentCatalogTest {
                 .isThrownBy(() -> new ParameterSpec.ChoiceSpec("a", List.of("a", " ")));
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> new ParameterSpec.ChoiceSpec("a", List.of("a", "a")));
+    }
+
+    @Test
+    void effectiveParametersKeepTheDeclarationOrder() {
+        var names = List.of("width", "inputs", "delay", "edge", "enable", "reset", "size", "mode");
+        var specs = new LinkedHashMap<String, ParameterSpec>();
+        names.forEach(name -> specs.put(name, new ParameterSpec.BoolSpec(false)));
+        var type = new ComponentType("test.ordered", specs, p -> List.of());
+
+        var effective = type.effectiveParameters(Map.of("size", ParamValue.of(true)));
+
+        assertThat(effective.values().keySet()).containsExactlyElementsOf(names);
     }
 
     @Test

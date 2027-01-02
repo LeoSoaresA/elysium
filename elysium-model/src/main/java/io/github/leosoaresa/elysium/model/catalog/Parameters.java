@@ -1,13 +1,20 @@
 package io.github.leosoaresa.elysium.model.catalog;
 
 import io.github.leosoaresa.elysium.model.circuit.ParamValue;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 /** The validated parameters of one instance, defaults included. */
 public record Parameters(Map<String, ParamValue> values) {
 
     public Parameters {
-        values = Map.copyOf(values);
+        values = Collections.unmodifiableMap(new LinkedHashMap<>(values));
+        values.forEach((name, value) -> {
+            Objects.requireNonNull(name);
+            Objects.requireNonNull(value);
+        });
     }
 
     public int intValue(String name) {
