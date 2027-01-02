@@ -9,3 +9,4 @@ One file per decision. An accepted record is not rewritten: a new one supersedes
 | 3 | [Per-component delay, default 1](0003-component-delay.md) | Accepted |
 | 4 | [Transport delay in v0.1](0004-transport-delay.md) | Accepted |
 | 5 | [Typed component parameters](0005-typed-parameters.md) | Accepted |
+| 6 | [Project file format](0006-project-file-format.md) | Accepted |
