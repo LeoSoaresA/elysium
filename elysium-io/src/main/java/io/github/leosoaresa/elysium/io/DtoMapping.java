@@ -10,7 +10,6 @@ import io.github.leosoaresa.elysium.model.layout.CircuitLayout;
 import io.github.leosoaresa.elysium.model.layout.ComponentPlacement;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.Objects;
 
 /** From the model to the shape of the files. */
@@ -63,7 +62,7 @@ final class DtoMapping {
 
     /** Placements follow the order of the components, not the order in which they were made. */
     private static Dto.Layout layout(Circuit circuit, CircuitLayout layout) {
-        Map<?, ComponentPlacement> placements = layout.placements();
+        var placements = layout.placements();
         var components = circuit.components().keySet().stream()
                 .map(id -> {
                     ComponentPlacement placement = placements.get(id);

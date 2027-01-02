@@ -15,29 +15,45 @@ final class ProjectPaths {
     static final String MANIFEST = "elysium.json";
 
     private static final int MAX_SLUG = 64;
-    private static final Pattern RESERVED = Pattern.compile("con|prn|aux|nul|com[0-9]|lpt[0-9]");
+    private static final Pattern RESERVED = Pattern.compile("con|prn|aux|nul|com[0-9\u00B9\u00B2\u00B3]|lpt[0-9\u00B9\u00B2\u00B3]");
+    private static final String FORBIDDEN = "\\:*?\"<>|";
 
     private ProjectPaths() {
     }
 
+    /** Accepts only paths that every supported system can create, so that a project stays portable. */
     static void requireValid(String file) {
-        boolean valid = file != null
-                && file.endsWith(".json")
-                && !file.equalsIgnoreCase(MANIFEST)
-                && !file.contains("\\")
-                && !file.contains(":");
-        if (valid) {
-            for (String segment : file.split("/", -1)) {
-                // A trailing dot or space also rules out "." and "..", and Windows would drop it.
-                valid &= !segment.isEmpty() && !segment.endsWith(".") && !segment.endsWith(" ");
-            }
-        }
-        if (!valid) {
+        if (file == null || !isValid(file)) {
             throw new IllegalArgumentException("Invalid circuit file: " + file);
         }
     }
 
-    /** Resolves a valid relative path, refusing one that leaves the folder through a link. */
+    private static boolean isValid(String file) {
+        if (!file.endsWith(".json") || file.equalsIgnoreCase(MANIFEST)
+                || file.chars().anyMatch(c -> Character.isISOControl(c) || FORBIDDEN.indexOf(c) >= 0)) {
+            return false;
+        }
+        for (String segment : file.split("/", -1)) {
+            // A trailing dot or space also rules out "." and "..", and Windows would drop it.
+            if (segment.isEmpty() || segment.endsWith(".") || segment.endsWith(" ") || isDeviceName(segment)) {
+                return false;
+            }
+        }
+        String name = file.substring(file.lastIndexOf('/') + 1);
+        return !name.substring(0, name.length() - ".json".length()).isBlank();
+    }
+
+    /** Windows reserves these names with any extension. */
+    private static boolean isDeviceName(String segment) {
+        int dot = segment.indexOf('.');
+        String base = dot < 0 ? segment : segment.substring(0, dot);
+        return RESERVED.matcher(base.stripTrailing().toLowerCase(Locale.ROOT)).matches();
+    }
+
+    /**
+     * Resolves a valid relative path, refusing one that leaves the folder through a link or that a
+     * file or folder of the wrong kind blocks.
+     */
     static Path resolveInside(Path folder, String file) throws IOException {
         Path target = folder.resolve(file);
         Path existing = target;
@@ -46,6 +62,10 @@ final class ProjectPaths {
         }
         if (!existing.toRealPath().startsWith(folder.toRealPath())) {
             throw new IOException("Path leaves the project folder: " + file);
+        }
+        // The target must not be a folder, and whatever exists above it must be one.
+        if (existing.equals(target) == Files.isDirectory(existing)) {
+            throw new IOException("Path is blocked: " + file);
         }
         return target;
     }
