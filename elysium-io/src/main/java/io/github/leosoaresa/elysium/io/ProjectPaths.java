@@ -50,7 +50,10 @@ final class ProjectPaths {
         return RESERVED.matcher(base.stripTrailing().toLowerCase(Locale.ROOT)).matches();
     }
 
-    /** Resolves a valid relative path, refusing one that leaves the folder through a link. */
+    /**
+     * Resolves a valid relative path, refusing one that leaves the folder through a link or that a
+     * file or folder of the wrong kind blocks.
+     */
     static Path resolveInside(Path folder, String file) throws IOException {
         Path target = folder.resolve(file);
         Path existing = target;
@@ -59,6 +62,10 @@ final class ProjectPaths {
         }
         if (!existing.toRealPath().startsWith(folder.toRealPath())) {
             throw new IOException("Path leaves the project folder: " + file);
+        }
+        // The target must not be a folder, and whatever exists above it must be one.
+        if (existing.equals(target) == Files.isDirectory(existing)) {
+            throw new IOException("Path is blocked: " + file);
         }
         return target;
     }

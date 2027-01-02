@@ -8,10 +8,12 @@ import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -29,25 +31,40 @@ public final class ProjectWriter {
 
     /**
      * Saves a project back where it came from. Circuits keep their files and new ones get a file
-     * that does not exist yet.
+     * that does not exist yet. Everything is serialized and every path checked before the first
+     * file is written.
      */
     public ProjectLocation save(ProjectDocument document, ProjectLocation location) throws IOException {
+        Objects.requireNonNull(document);
+        Objects.requireNonNull(location);
         Path folder = location.folder();
-        Files.createDirectories(folder);
         var files = assignFiles(document, location);
+        var contents = serialize(document, files);
 
-        var manifestEntries = new LinkedHashMap<CircuitId, String>();
+        Files.createDirectories(folder);
+        var targets = new LinkedHashMap<Path, byte[]>();
+        for (var entry : contents.entrySet()) {
+            targets.put(ProjectPaths.resolveInside(folder, entry.getKey()), entry.getValue());
+        }
+        for (var entry : targets.entrySet()) {
+            AtomicFiles.write(entry.getKey(), entry.getValue());
+        }
+        return new ProjectLocation(folder, files);
+    }
+
+    /** The bytes of every file, in writing order: the manifest comes last, after what it lists. */
+    private static Map<String, byte[]> serialize(ProjectDocument document, Map<CircuitId, String> files) {
+        var contents = new LinkedHashMap<String, byte[]>();
+        var listed = new ArrayList<String>();
         for (Circuit circuit : document.project().circuits().values()) {
             String file = files.get(circuit.id());
-            var content = DtoMapping.toFile(circuit, document.layoutOf(circuit.id()));
-            AtomicFiles.write(ProjectPaths.resolveInside(folder, file), JsonFormat.toBytes(content));
-            manifestEntries.put(circuit.id(), file);
+            var dto = DtoMapping.toFile(circuit, document.layoutOf(circuit.id()));
+            contents.put(file, JsonFormat.toBytes(dto));
+            listed.add(file);
         }
-        // Last, so that it never lists a file that was not written.
-        var manifest = new Dto.Manifest(Dto.FORMAT_VERSION, document.project().top().value(),
-                manifestEntries.values().stream().toList());
-        AtomicFiles.write(ProjectPaths.resolveInside(folder, ProjectPaths.MANIFEST), JsonFormat.toBytes(manifest));
-        return new ProjectLocation(folder, files);
+        var manifest = new Dto.Manifest(Dto.FORMAT_VERSION, document.project().top().value(), listed);
+        contents.put(ProjectPaths.MANIFEST, JsonFormat.toBytes(manifest));
+        return contents;
     }
 
     /** Keeps the known files, also of removed circuits, so that undoing a removal reuses them. */

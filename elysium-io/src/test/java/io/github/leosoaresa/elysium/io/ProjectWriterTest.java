@@ -158,6 +158,18 @@ class ProjectWriterTest {
     }
 
     @Test
+    void writesNothingWhenOneTargetIsBlocked() throws IOException {
+        var other = Circuit.empty(new CircuitId("other"), "Other");
+        var both = ProjectDocument.of(sample().project().withCircuit(other));
+        var location = new ProjectLocation(folder, Map.of(
+                new CircuitId("main"), "top.json", new CircuitId("other"), "sub/other.json"));
+        Files.writeString(folder.resolve("sub"), "a file where a folder should be");
+
+        assertThatThrownBy(() -> writer.save(both, location)).isInstanceOf(IOException.class);
+        assertThat(folder.resolve("top.json")).doesNotExist();
+    }
+
+    @Test
     void neverOverwritesAFileOfSomeoneElse() throws IOException {
         Files.createDirectories(folder.resolve("circuits"));
         Files.writeString(folder.resolve("circuits/MAIN.json"), "mine");
