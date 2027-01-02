@@ -193,10 +193,11 @@ public final class Simulator {
         if (value.equals(scheduledValues.get(driver))) {
             return;
         }
-        scheduledValues.set(driver, value);
+        // Computed first: an overflow must not leave a scheduled value without its event.
         var at = delay == 0
-                ? new EventQueue.Instant(time, delta + 1)
-                : new EventQueue.Instant(time + delay, 0);
+                ? new EventQueue.Instant(time, Math.incrementExact(delta))
+                : new EventQueue.Instant(Math.addExact(time, delay), 0);
+        scheduledValues.set(driver, value);
         queue.schedule(at, driver, value);
     }
 

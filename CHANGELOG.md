@@ -2,6 +2,15 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- An invalid pin is reported only in its subcircuit.
+- Port specs, choice options and component type definitions are validated.
+- The simulator rejects a non-positive event limit and fails on time overflow.
+- Effective parameters keep their declaration order.
+
 ## [0.1.0] - 2027-01-01
 
 First release: the headless simulation engine. There is no user interface and no file format yet.
